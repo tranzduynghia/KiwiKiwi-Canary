@@ -1,20 +1,26 @@
 # KiwiKiwi Gemini Discord Bot + Web Dashboard (MongoDB Atlas)
 Bot Discord AI sử dụng Gemini API kết hợp **Web Dashboard quản trị thời gian thực** (FastAPI + Tailwind CSS tĩnh cục bộ) chạy chung tiến trình bot và đồng bộ hoàn toàn qua **MongoDB Atlas**.
 
-## Thư viện Rust thử nghiệm
+## Bot Canary độc lập và extension Rust
 
-Thư viện độc lập `chunk_text_rust` chỉ port hàm chia văn bản, không được kết nối vào production; ứng dụng vẫn chạy bằng Python. Xem `chunk_text_rust/BLUEPRINT.md` để biết phạm vi và giới hạn. Cần Rust stable và Python với pytest để kiểm tra:
+Repository này chạy Canary trong process/container riêng, sử dụng `DISCORD_TOKEN` riêng; không thay bot chính. Bot và dashboard Canary vẫn chạy chung process Python, còn chia phản hồi Discord gọi trực tiếp extension Rust bắt buộc. Cài Rust stable (bao gồm Cargo và compiler/linker phù hợp nền tảng) và Python, rồi build/cài vào **cùng môi trường Python** trước khi chạy:
 
 ```sh
-cargo fmt --manifest-path chunk_text_rust/Cargo.toml -- --check
-cargo build --manifest-path chunk_text_rust/Cargo.toml
-cargo clippy --manifest-path chunk_text_rust/Cargo.toml --all-targets --all-features -- -D warnings
-cargo test --manifest-path chunk_text_rust/Cargo.toml --all-targets
-cargo test --manifest-path chunk_text_rust/Cargo.toml --doc
-python -m pytest -q tests/test_chunk_text_rust_parity.py tests/test_core_security_and_utils.py
+python -m pip install -r requirements.txt
+python -m pip install ./chunk_text_rust
+python -c "from _chunk_text_rust import chunk_text; assert chunk_text('ok') == ['ok']"
+python bot.py
 ```
 
-Kiểm thử đối chiếu build ví dụ Rust và chạy cùng đầu vào với Python; nó yêu cầu Cargo trong PATH. Rust không nhận được surrogate đơn lẻ và API nhận giới hạn kiểu i64 thay vì các giá trị có thể chuyển đổi động trong Python. Không có benchmark hoặc PGO vì chưa có workload đại diện.
+Thiếu module hoặc build lỗi sẽ làm khởi động thất bại, không fallback Python. Cài lại sau khi thay mã Rust hoặc đổi interpreter. Dockerfile build wheel trong builder cùng Python 3.12 rồi cài và kiểm tra trong image chạy; build lỗi dừng image. Không truyền token qua lệnh build/log; dùng secret môi trường Canary riêng, và tách database/cổng/tunnel nếu không muốn Canary ghi hoặc xung đột với bot chính. Xem `chunk_text_rust/BLUEPRINT.md` về hợp đồng và giới hạn Unicode.
+
+Kiểm thử sau khi cài extension:
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q tests/test_chunk_text_rust_parity.py tests/test_core_security_and_utils.py
+cargo test --locked --manifest-path chunk_text_rust/Cargo.toml --all-targets
+cargo test --locked --manifest-path chunk_text_rust/Cargo.toml --doc
+```
 
 ## Tính năng nổi bật
 
@@ -111,6 +117,7 @@ Bot tự tạo và quản lý các collection sau trong database `MONGODB_DB`:
 
 ```bash
 pip install -r requirements.txt
+python -m pip install ./chunk_text_rust
 python bot.py
 ```
 Truy cập Web Dashboard tại `http://localhost:10000` (endpoint `/health` vẫn giữ nguyên cho Northflank/Render/UptimeRobot).

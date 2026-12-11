@@ -1,5 +1,31 @@
-//! Independent, non-production port of KiwiKiwi's text chunker.
+//! Text chunker for the independent Canary bot.
 #![forbid(unsafe_code)]
+
+#[cfg(feature = "python")]
+use pyo3::prelude::*;
+
+#[cfg(feature = "python")]
+fn default_limit() -> Py<PyAny> {
+    Python::attach(|py| 1900_i32.into_pyobject(py).unwrap().into_any().unbind())
+}
+
+#[cfg(feature = "python")]
+#[pyfunction(name = "chunk_text", signature = (text, limit=default_limit()))]
+fn python_chunk_text(py: Python<'_>, text: &str, limit: Py<PyAny>) -> PyResult<Vec<String>> {
+    let builtins = py.import("builtins")?;
+    let integer = builtins.getattr("int")?.call1((limit,))?;
+    let clamped = builtins
+        .getattr("max")?
+        .call1((20, builtins.getattr("min")?.call1((integer, 1988))?))?;
+    Ok(chunk_text(text, clamped.extract()?))
+}
+
+#[cfg(feature = "python")]
+#[pymodule]
+fn _chunk_text_rust(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(python_chunk_text, module)?)?;
+    Ok(())
+}
 
 // Python's str.isspace includes the four ASCII information separators,
 // which Rust's Unicode White_Space predicate does not include.

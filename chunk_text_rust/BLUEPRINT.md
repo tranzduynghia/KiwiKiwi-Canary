@@ -1,8 +1,7 @@
-# Blueprint: lát chia văn bản
+# Blueprint: chia văn bản cho Canary
 
-1. **Phạm vi:** chỉ port thuật toán thuần; Python và production không đổi.
-2. **Hợp đồng:** đếm Unicode scalar theo code point, clamp giới hạn, tìm newline/space, đếm fence không chồng lấn, giữ nguyên các trường hợp góc cạnh của Python.
-3. **Biên:** thư viện Rust độc lập, không dependency; ví dụ dòng hex chỉ dùng cho kiểm thử đối chiếu, không phải API production.
-4. **An toàn:** cấm unsafe; không I/O hoặc trạng thái toàn cục trong thuật toán. Rust không biểu diễn surrogate đơn lẻ; limit là số nguyên i64 thay vì chuyển đổi động của Python.
-5. **Xác minh:** test đơn vị, doctest và đối chiếu thực tế Python với fixture biên cùng mẫu xác định; so sánh chính xác từng đoạn, không dùng epsilon.
-6. **Chuyển đổi và hiệu năng:** chưa kết nối production hay cam kết parity toàn miền. Không benchmark, SIMD hoặc PGO khi chưa có workload đại diện; rollback bằng cách không tích hợp thư viện.
+- Canary là bot Python độc lập với token và process riêng; dashboard vẫn chạy trong process Canary. Không thay đổi bot chính. Lệnh chat gọi trực tiếp extension `_chunk_text_rust`; alias tiện ích cũ cũng trỏ tới cùng hàm, không có fallback hay điều kiện pytest.
+- Thuật toán Rust thuần được bọc bằng PyO3, build wheel bằng maturin và cài vào interpreter chạy bot. Thất bại build/import dừng khởi động. Cài local: `python -m pip install ./chunk_text_rust`; Docker build wheel bằng Python 3.12 trong builder rồi cài và kiểm tra trong image Python 3.12.
+- Chuyển `limit` bằng `int` của Python rồi clamp 20..1988; mặc định 1900. Nội dung được chia theo code point, newline/space và fence như bản gốc, kết quả là danh sách chuỗi. Rust không biểu diễn surrogate đơn lẻ: các chuỗi Python chứa surrogate chưa ghép bị từ chối rõ ràng, không có fallback; đây là giới hạn tương thích đã biết.
+- Bản Python trước tích hợp chỉ còn trong fixture kiểm thử, không được ứng dụng gọi. Kiểm thử đối chiếu extension thực tế với fixture cố định và dữ liệu ngẫu nhiên xác định; kiểm thử Rust độc lập cũng được giữ lại. Không khẳng định parity toàn miền, hiệu năng, hoặc tương đương tích hợp Discord thực tế chỉ từ các kiểm thử này.
+- Không ghi token hoặc secret vào mã, build arguments hay log. Dùng môi trường và tài nguyên riêng cho Canary; rollback bằng triển khai image Canary trước đó, không ảnh hưởng process bot chính.

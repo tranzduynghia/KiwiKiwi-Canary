@@ -16,7 +16,8 @@ from google.genai import types
 from app.core.concurrency import DynamicSemaphore, UserLockManager
 from app.core.errors import UserError
 from app.core.settings import PACIFIC_TZ
-from app.core.utils import chunk_text, clean_title
+from _chunk_text_rust import chunk_text
+from app.core.utils import clean_title
 from app.features.chat.attachments import read_attachment
 from app.features.chat.cooldown import UserCooldownTracker
 from app.features.chat.gemini_service import GeminiChatService

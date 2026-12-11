@@ -1,3 +1,14 @@
+FROM rust:1.85-bookworm AS rust-toolchain
+FROM python:3.12-slim-bookworm AS chunk-builder
+COPY --from=rust-toolchain /usr/local/cargo /usr/local/cargo
+COPY --from=rust-toolchain /usr/local/rustup /usr/local/rustup
+ENV CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup PATH="/usr/local/cargo/bin:${PATH}"
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential && rm -rf /var/lib/apt/lists/*
+RUN python -m pip install 'maturin>=1.7,<2'
+WORKDIR /build
+COPY chunk_text_rust/ ./chunk_text_rust/
+RUN maturin build --release --locked --manifest-path chunk_text_rust/Cargo.toml --features python --interpreter python --out /wheels
+
 FROM python:3.12-slim-bookworm
 
 ENV PYTHONUNBUFFERED=1 \
@@ -11,6 +22,8 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt \
  && (pip list --format=freeze | grep -i -E "^(google-genai|discord.py|pymongo|fastapi|uvicorn|httpx|socksio|aiohttp-socks|pydantic|cryptography|nh3)==" || true)
+COPY --from=chunk-builder /wheels/ /tmp/chunk-wheels/
+RUN pip install --no-cache-dir /tmp/chunk-wheels/*.whl && python -c "from _chunk_text_rust import chunk_text; assert chunk_text('ok') == ['ok']" && rm -rf /tmp/chunk-wheels
 
 ARG TARGETARCH
 ARG WGCF_VERSION=2.3.1
