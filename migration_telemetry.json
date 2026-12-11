@@ -1,0 +1,252 @@
+{
+  "project_name": "KiwiKiwi-chunk-text",
+  "legacy_language": "Python",
+  "user": "developer",
+  "model": null,
+  "source_url": "",
+  "scope_summary": "Standalone chunk_text only; no representative benchmark or PGO",
+  "started_at_epoch": 1797000678.466884,
+  "completed_at": "2026-12-11 15:01 UTC",
+  "_active_bucket": null,
+  "_bucket_seconds": {
+    "discovery": 598.7156023979187,
+    "blueprint": 0.0,
+    "rewrite": 0.0,
+    "test_heal": 0.0,
+    "parity": 0.0,
+    "pgo_bench": 0.0
+  },
+  "story": {
+    "headline": "",
+    "intro": "",
+    "ch1_narrative": "",
+    "ch2_narrative": "",
+    "ch3_narrative": "",
+    "ch4_narrative": "",
+    "ch5_narrative": ""
+  },
+  "census": {
+    "before": {
+      "scanned": true,
+      "files": 13,
+      "code_loc": 2706,
+      "comment_loc": 40,
+      "comment_pct": 1.5,
+      "max_file_loc": 924,
+      "avg_file_loc": 211,
+      "files_under_400_pct": 84.6,
+      "doc_tests": 0,
+      "max_nesting_depth": 7,
+      "avg_fn_loc": 21,
+      "hazards_count": 1,
+      "latent_bugs_found": 0
+    },
+    "after": {
+      "scanned": true,
+      "files": 1,
+      "code_loc": 96,
+      "comment_loc": 12,
+      "comment_pct": 12.5,
+      "max_file_loc": 108,
+      "avg_file_loc": 108,
+      "files_under_400_pct": 100.0,
+      "doc_tests": 1,
+      "max_nesting_depth": 4,
+      "avg_fn_loc": 16,
+      "unsafe_blocks": 0,
+      "forbid_unsafe": true,
+      "branch_coverage_pct": null,
+      "clippy_warnings": 0
+    }
+  },
+  "opportunities": [],
+  "test_iterations": [
+    {
+      "iteration": 1,
+      "total": 0,
+      "passed": 0,
+      "failed": 0,
+      "coverage_pct": null,
+      "clippy_warnings": 1,
+      "failures_summary": "Clippy rejected chunks_exact constant size; tests not yet run",
+      "fix_applied": "Use as_chunks"
+    },
+    {
+      "iteration": 2,
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "coverage_pct": null,
+      "clippy_warnings": 0,
+      "failures_summary": "None; 2 Rust unit, 1 doctest, 7 Python tests",
+      "fix_applied": "Clippy example updated"
+    }
+  ],
+  "parity_iterations": [
+    {
+      "iteration": 1,
+      "seeds_tested": 1,
+      "seeds_passed": 1,
+      "max_abs_error": "0",
+      "divergence_cause": "None; exact string comparison for 1042 cases from one seed and fixed fixtures",
+      "fix_applied": "None"
+    }
+  ],
+  "benchmarks": [],
+  "time_buckets": [
+    {
+      "bucket": "discovery",
+      "label": "Discovery & Baseline Capture",
+      "minutes": 10,
+      "color": "bg-sky-400"
+    },
+    {
+      "bucket": "blueprint",
+      "label": "Deep Audit & 6-Section Blueprint",
+      "minutes": 0,
+      "color": "bg-indigo-400"
+    },
+    {
+      "bucket": "rewrite",
+      "label": "Safe Rust Rewrite & Modularization",
+      "minutes": 0,
+      "color": "bg-emerald-400"
+    },
+    {
+      "bucket": "test_heal",
+      "label": "Test Generation & Self-Healing Loop",
+      "minutes": 0,
+      "color": "bg-amber-400"
+    },
+    {
+      "bucket": "parity",
+      "label": "A/B Differential Parity Verification",
+      "minutes": 0,
+      "color": "bg-cyan-400"
+    },
+    {
+      "bucket": "pgo_bench",
+      "label": "PGO Profiling & Criterion Benchmarks",
+      "minutes": 0,
+      "color": "bg-violet-400"
+    }
+  ],
+  "scorecard": [
+    {
+      "id": "speed",
+      "title": "Speed & PGO Throughput",
+      "icon": "\u26a1",
+      "before_score": null,
+      "before_grade": "N/A",
+      "before_label": "Not measured",
+      "after_score": null,
+      "after_grade": "N/A",
+      "after_label": "Not measured",
+      "delta_badge": "Not measured",
+      "explanation": "Wall-clock runtime comparison across baseline, Struct-of-Arrays (SoA) layout, and LLVM Profile-Guided Optimization (PGO)."
+    },
+    {
+      "id": "memory",
+      "title": "Memory Efficiency (RSS)",
+      "icon": "\ud83d\udcbe",
+      "before_score": null,
+      "before_grade": "N/A",
+      "before_label": "Not measured",
+      "after_score": null,
+      "after_grade": "N/A",
+      "after_label": "Not measured",
+      "delta_badge": "Not measured",
+      "explanation": "Peak resident memory footprint with pre-allocated workspace buffers and zero hot-loop heap allocations."
+    },
+    {
+      "id": "safety",
+      "title": "Memory Safety (Unsafe Audit)",
+      "icon": "\ud83d\udee1\ufe0f",
+      "before_score": 78,
+      "before_grade": "B",
+      "before_label": "1 Pointer/State Hazards",
+      "after_score": 100,
+      "after_grade": "A+",
+      "after_label": "0 Unsafe Blocks",
+      "delta_badge": "100% Safe Rust",
+      "explanation": "Compile-time memory safety enforced via #![forbid(unsafe_code)], eliminating raw pointer and buffer hazards."
+    },
+    {
+      "id": "parity",
+      "title": "Output Parity & Determinism",
+      "icon": "\ud83c\udfaf",
+      "before_score": null,
+      "before_grade": "N/A",
+      "before_label": "Not measured",
+      "after_score": 100,
+      "after_grade": "A+",
+      "after_label": "100.0% across 1 Seeds",
+      "delta_badge": "100.0% Verified",
+      "explanation": "Automated A/B differential harness verified output equivalence across 1 deterministic seeds."
+    },
+    {
+      "id": "quality",
+      "title": "Code Quality & Test Coverage",
+      "icon": "\u2705",
+      "before_score": null,
+      "before_grade": "N/A",
+      "before_label": "Not measured",
+      "after_score": null,
+      "after_grade": "N/A",
+      "after_label": "Not measured",
+      "delta_badge": "Not measured",
+      "explanation": "Unit, integration, doc-tests, and property-based proptest suites with clippy -D warnings verification."
+    },
+    {
+      "id": "hygiene",
+      "title": "Code Hygiene & Documentation",
+      "icon": "\ud83d\udcda",
+      "before_score": 37,
+      "before_grade": "F",
+      "before_label": "1.5% Comments \u2022 924 Max LOC",
+      "after_score": 82,
+      "after_grade": "B+",
+      "after_label": "12.5% Docs \u2022 108 Max LOC",
+      "delta_badge": "+733% Docs",
+      "explanation": "Public types and functions documented with rustdoc and runnable doc-tests, targeting <=400 LOC per file."
+    },
+    {
+      "id": "simplicity",
+      "title": "Cognitive Simplicity",
+      "icon": "\ud83e\udde9",
+      "before_score": 59,
+      "before_grade": "D",
+      "before_label": "Depth 7 \u2022 21 LOC/Fn",
+      "after_score": 92,
+      "after_grade": "A",
+      "after_label": "Depth 4 \u2022 16 LOC/Fn",
+      "delta_badge": "-24% Fn Size",
+      "explanation": "Decomposed deeply nested monolithic functions and mutable globals into small, composable functions."
+    },
+    {
+      "id": "cost",
+      "title": "Compute Throughput Efficiency",
+      "icon": "\u2601\ufe0f",
+      "before_score": null,
+      "before_grade": "N/A",
+      "before_label": "Not measured",
+      "after_score": null,
+      "after_grade": "N/A",
+      "after_label": "Not measured",
+      "delta_badge": "Not measured",
+      "explanation": "Measured execution speedup and memory reduction per node across benchmark stages."
+    }
+  ],
+  "roi": {
+    "total_ai_minutes": 10,
+    "total_ai_hours": 0.17,
+    "active_buckets_count": 1
+  },
+  "spotlight": {
+    "explanation": "",
+    "legacy_file": "",
+    "legacy_code": "",
+    "rust_file": "",
+    "rust_code": ""
+  }
+}
